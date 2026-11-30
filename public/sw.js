@@ -8,7 +8,7 @@
  * Catatan: naikkan CACHE_VERSION setiap kali file ini atau aset shell berubah.
  */
 
-const CACHE_VERSION = 'v6';
+const CACHE_VERSION = 'v7';
 const CACHE_NAME = `pinjam-ruang-${CACHE_VERSION}`;
 const OFFLINE_URL = '/offline.html';
 
@@ -21,6 +21,10 @@ const PRECACHE_ASSETS = [
   '/apple-touch-icon.png',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
+  '/icons/logoapk-192.png',
+  '/icons/logoapk-512.png',
+  '/icons/logoapk-maskable-192.png',
+  '/icons/logoapk-maskable-512.png',
   '/icons/badge-72.png',
 ];
 
