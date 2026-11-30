@@ -42,7 +42,13 @@ class RoomController extends Controller
             ->orderBy('start_time')
             ->get();
 
-        return view('jadwal', compact('rooms', 'approvedBookings'));
+        $calendarBookings = Booking::with('room')
+            ->whereIn('status', ['approved', 'selesai'])
+            ->orderBy('date')
+            ->orderBy('start_time')
+            ->get();
+
+        return view('jadwal', compact('rooms', 'approvedBookings', 'calendarBookings'));
     }
 
     public function peminjamanPage()
@@ -140,7 +146,7 @@ class RoomController extends Controller
             'renter_name'     => 'required|string|max:255',
             'renter_phone'    => 'required|string|max:20',
             'department'      => 'required|string|max:255',
-            'date'            => 'required|date|after:today',
+            'date'            => 'required|date|after_or_equal:today',
             'start_time'      => 'required',
             'end_time'        => 'required|after:start_time',
             'purpose'         => 'required|string',
@@ -151,7 +157,7 @@ class RoomController extends Controller
         ];
 
         $messages = [
-            'date.after' => 'Pemesanan maksimal dilakukan sehari sebelumnya (minimal untuk besok).',
+            'date.after_or_equal' => 'Tanggal peminjaman tidak boleh sebelum hari ini (minimal hari H).',
             'end_time.after' => 'Jam selesai harus lebih lambat dari jam mulai.',
             'permit_letter.mimes' => 'Surat permohonan harus berformat PDF.',
             'permit_letter.max' => 'Ukuran surat permohonan maksimal 5 MB.',

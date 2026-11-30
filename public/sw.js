@@ -8,7 +8,7 @@
  * Catatan: naikkan CACHE_VERSION setiap kali file ini atau aset shell berubah.
  */
 
-const CACHE_VERSION = 'v7';
+const CACHE_VERSION = 'v8';
 const CACHE_NAME = `pinjam-ruang-${CACHE_VERSION}`;
 const OFFLINE_URL = '/offline.html';
 
@@ -89,6 +89,22 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Manifest: selalu ambil dari jaringan agar perubahan ikon/nama PWA cepat terdeteksi.
+  if (url.pathname === '/manifest.json') {
+    event.respondWith(
+      fetch(request, { cache: 'no-store' })
+        .then((response) => {
+          if (response && response.ok && response.type === 'basic') {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match(request))
+    );
+    return;
+  }
+
   // Aset statis: pakai cache dulu, perbarui di belakang layar.
   event.respondWith(
     caches.match(request).then((cached) => {
@@ -124,7 +140,7 @@ self.addEventListener('push', (event) => {
 
   const options = {
     body: payload.body || '',
-    icon: payload.icon || '/icons/icon-192.png',
+    icon: payload.icon || '/icons/logoapk-192.png?v=8',
     badge: payload.badge || '/icons/badge-72.png',
     tag: payload.tag || 'pinjam-ruang',
     renotify: true,

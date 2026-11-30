@@ -29,7 +29,7 @@ class PdfExportTest extends TestCase
             'booking_quota' => 5,
         ]);
 
-        Booking::create([
+        $booking = Booking::create([
             'room_id' => $room->id,
             'renter_name' => 'John Doe',
             'renter_email' => 'john@example.com',
@@ -39,7 +39,19 @@ class PdfExportTest extends TestCase
             'end_time' => '09:00:00',
             'purpose' => 'Meeting',
             'status' => 'approved',
+            'approved_by' => 'Admin Budi',
         ]);
+
+        $html = view('pdf.booking-report', [
+            'bookings' => collect([$booking->load('room')]),
+            'start_date' => today()->format('Y-m-d'),
+            'end_date' => today()->addDay()->format('Y-m-d'),
+            'room_name' => 'Semua Ruangan',
+            'status_filter' => 'Semua Status',
+        ])->render();
+
+        $this->assertStringContainsString('Di-ACC Oleh', $html);
+        $this->assertStringContainsString('Admin Budi', $html);
 
         Livewire::test(ListBookings::class)
             ->callAction('exportPdf', [

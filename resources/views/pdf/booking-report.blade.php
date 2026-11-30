@@ -174,13 +174,14 @@
     <table class="table-data">
         <thead>
             <tr>
-                <th style="width: 5%;">No</th>
-                <th style="width: 20%;">Peminjam</th>
-                <th style="width: 15%;">Ruangan</th>
-                <th style="width: 12%;">Tanggal</th>
-                <th style="width: 13%;">Waktu</th>
-                <th style="width: 23%;">Keperluan</th>
-                <th style="width: 12%;">Status</th>
+                <th style="width: 4%;">No</th>
+                <th style="width: 18%;">Peminjam</th>
+                <th style="width: 14%;">Ruangan</th>
+                <th style="width: 11%;">Tanggal</th>
+                <th style="width: 11%;">Waktu</th>
+                <th style="width: 18%;">Keperluan</th>
+                <th style="width: 11%;">Status</th>
+                <th style="width: 13%;">Di-ACC Oleh</th>
             </tr>
         </thead>
         <tbody>
@@ -200,10 +201,11 @@
                             {{ $booking->status }}
                         </span>
                     </td>
+                    <td>{{ $booking->approved_by ?: '-' }}</td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="7" style="text-align: center; color: #64748b;">Tidak ada data peminjaman pada periode ini.</td>
+                    <td colspan="8" style="text-align: center; color: #64748b;">Tidak ada data peminjaman pada periode ini.</td>
                 </tr>
             @endforelse
         </tbody>

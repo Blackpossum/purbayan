@@ -107,9 +107,10 @@
     if (!supportsServiceWorker) return Promise.resolve(null);
 
     return navigator.serviceWorker
-      .register('/sw.js', { scope: '/' })
+      .register('/sw.js', { scope: '/', updateViaCache: 'none' })
       .then(function (reg) {
         registration = reg;
+        reg.update().catch(function () {});
         return reg;
       })
       .catch(function (error) {

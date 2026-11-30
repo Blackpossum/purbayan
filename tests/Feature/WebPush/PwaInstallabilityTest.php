@@ -58,7 +58,8 @@ class PwaInstallabilityTest extends WebPushTestCase
     public function test_every_icon_listed_in_the_manifest_actually_exists(): void
     {
         foreach ($this->manifest()['icons'] as $icon) {
-            $path = public_path(ltrim($icon['src'], '/'));
+            $iconPath = parse_url($icon['src'], PHP_URL_PATH) ?: $icon['src'];
+            $path = public_path(ltrim($iconPath, '/'));
             $this->assertFileExists($path, "Ikon terdaftar di manifest tapi filenya tidak ada: {$icon['src']}");
         }
     }

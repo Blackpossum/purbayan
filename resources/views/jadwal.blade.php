@@ -600,6 +600,44 @@
             <div id="calDaysGrid" class="calendar-grid" style="margin-top: 0.5rem;"></div>
         </div>
 
+        <div class="table-card">
+            <div style="overflow-x: auto;">
+                <table class="schedule-table">
+                    <thead>
+                        <tr>
+                            <th>Ruangan</th>
+                            <th>Tanggal</th>
+                            <th>Jam</th>
+                            <th>Peminjam</th>
+                            <th>Tim/Bidang</th>
+                            <th>Keperluan</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scheduleTableBody">
+                        @foreach($approvedBookings as $b)
+                        <tr data-date="{{ $b->date->format('Y-m-d') }}">
+                            <td><strong>{{ $b->room->name }}</strong></td>
+                            <td>{{ $b->date->format('d M Y') }}</td>
+                            <td><span class="time-pill">{{ substr($b->start_time, 0, 5) }} – {{ substr($b->end_time, 0, 5) }}</span></td>
+                            <td>{{ $b->renter_name }}</td>
+                            <td>{{ $b->department ?: '-' }}</td>
+                            <td>{{ Str::limit($b->purpose, 45) }}</td>
+                            <td>
+                                <span class="badge-status status-available" style="margin-bottom:0; font-size:0.75rem;">Disetujui</span>
+                            </td>
+                        </tr>
+                        @endforeach
+                        <tr id="scheduleEmptyRow" style="{{ $approvedBookings->isEmpty() ? '' : 'display: none;' }}">
+                            <td colspan="7" style="text-align: center; color: var(--muted); padding: 2rem;">
+                                Tidak ada jadwal peminjaman pada rentang atau tanggal yang dipilih.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
     </section>
 
 </div>
@@ -623,7 +661,7 @@
 
 @php
     $bookingsData = [];
-    foreach ($approvedBookings as $b) {
+    foreach ($calendarBookings ?? $approvedBookings as $b) {
         $dateStr = $b->date->format('Y-m-d');
         $bookingsData[$dateStr][] = [
             'room_name' => $b->room->name,
@@ -632,6 +670,7 @@
             'start_time' => substr($b->start_time, 0, 5),
             'end_time' => substr($b->end_time, 0, 5),
             'purpose' => $b->purpose,
+            'status' => $b->status,
         ];
     }
 @endphp
@@ -640,6 +679,19 @@
     const bookingsByDate = @json($bookingsData);
     const bookedDates = Object.keys(bookingsByDate);
     let currentCalDate = new Date();
+    let selectedDateStr = null;
+
+    function formatLocalDate(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+
+    function parseLocalDate(dateStr) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        return new Date(y, m - 1, d);
+    }
 
     function renderCalendar() {
         const year = currentCalDate.getFullYear();
@@ -652,7 +704,7 @@
 
         const firstDay = new Date(year, month, 1).getDay();
         const daysInMonth = new Date(year, month + 1, 0).getDate();
-        const todayStr = new Date().toISOString().split('T')[0];
+        const todayStr = formatLocalDate(new Date());
 
         const daysGrid = document.getElementById('calDaysGrid');
         if (!daysGrid) return;
@@ -673,14 +725,15 @@
             if (dateStr === todayStr) {
                 cell.classList.add('is-today');
             }
+            if (selectedDateStr === dateStr) {
+                cell.classList.add('is-selected');
+            }
             if (bookedDates.includes(dateStr)) {
                 cell.classList.add('has-booking');
             }
 
             cell.onclick = () => {
-                document.querySelectorAll('.cal-day-cell').forEach(c => c.classList.remove('is-selected'));
-                cell.classList.add('is-selected');
-                filterJadwalDate(dateStr);
+                filterJadwalDate(dateStr, true);
 
                 if (bookingsByDate[dateStr] && bookingsByDate[dateStr].length > 0) {
                     showBookingModal(dateStr, bookingsByDate[dateStr]);
@@ -696,7 +749,7 @@
         const modalTitle = document.getElementById('modalTitle');
         const modalBody = document.getElementById('modalBody');
         
-        const dateObj = new Date(dateStr);
+        const dateObj = parseLocalDate(dateStr);
         const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
         const formattedDate = dateObj.toLocaleDateString('id-ID', options);
         
@@ -704,9 +757,17 @@
         
         let html = '';
         bookings.forEach(b => {
+            const isDone = b.status === 'selesai';
+            const statusLabel = isDone ? 'Selesai' : 'Disetujui';
+            const statusStyle = isDone
+                ? 'background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1;'
+                : 'background: var(--success-bg); color: var(--success-text); border: 1px solid var(--success-border);';
             html += `
                 <div class="modal-booking-item">
-                    <div class="modal-booking-room">🏛️ ${escapeHtml(b.room_name)}</div>
+                    <div class="modal-booking-room" style="justify-content: space-between;">
+                        <span>🏛️ ${escapeHtml(b.room_name)}</span>
+                        <span style="font-size: 0.75rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 999px; ${statusStyle}">${statusLabel}</span>
+                    </div>
                     <div class="modal-booking-renter">👤 Peminjam: ${escapeHtml(b.renter_name)}</div>
                     ${b.department ? `<div class="modal-booking-renter">🏢 Tim/Bidang: ${escapeHtml(b.department)}</div>` : ''}
                     <div class="modal-booking-time">⏰ Waktu: ${escapeHtml(b.start_time)} – ${escapeHtml(b.end_time)} WIB</div>
@@ -735,49 +796,93 @@
         renderCalendar();
     }
 
-    function filterJadwalDate(dateStr) {
-        const rows = document.querySelectorAll('#scheduleTableBody tr');
+    function updateScheduleEmptyState(visibleCount) {
+        const emptyRow = document.getElementById('scheduleEmptyRow');
+        if (emptyRow) {
+            emptyRow.style.display = visibleCount === 0 ? '' : 'none';
+        }
+    }
+
+    function filterJadwalDate(dateStr, fromCalendar = false) {
+        if (!dateStr) {
+            const allBtn = document.querySelector('.calendar-filter-bar .cal-btn');
+            filterJadwal('all', allBtn);
+            return;
+        }
+
+        document.querySelectorAll('.calendar-filter-bar .cal-btn').forEach(b => b.classList.remove('active'));
+        const datePicker = document.getElementById('datePickerFilter');
+        if (datePicker && datePicker.value !== dateStr) {
+            datePicker.value = dateStr;
+        }
+
+        selectedDateStr = dateStr;
+        if (!fromCalendar) {
+            const picked = parseLocalDate(dateStr);
+            currentCalDate = new Date(picked.getFullYear(), picked.getMonth(), 1);
+        }
+        renderCalendar();
+
+        const rows = document.querySelectorAll('#scheduleTableBody tr[data-date]');
+        let visibleCount = 0;
         rows.forEach(row => {
             const rowDate = row.getAttribute('data-date');
-            if (!dateStr || rowDate === dateStr) {
-                row.style.display = '';
-            } else {
-                row.style.display = 'none';
-            }
+            const match = rowDate === dateStr;
+            row.style.display = match ? '' : 'none';
+            if (match) visibleCount++;
         });
+        updateScheduleEmptyState(visibleCount);
     }
 
     function filterJadwal(type, btn) {
         if (btn) {
-            document.querySelectorAll('.cal-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.calendar-filter-bar .cal-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
         }
-        document.querySelectorAll('.cal-day-cell').forEach(c => c.classList.remove('is-selected'));
+        const datePicker = document.getElementById('datePickerFilter');
+        if (datePicker) {
+            datePicker.value = '';
+        }
 
-        const rows = document.querySelectorAll('#scheduleTableBody tr');
         const now = new Date();
-        const todayStr = now.toISOString().split('T')[0];
+        const todayStr = formatLocalDate(now);
 
-        const tomorrow = new Date(now);
-        tomorrow.setDate(tomorrow.getDate() + 1);
-        const tomorrowStr = tomorrow.toISOString().split('T')[0];
+        const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+        const tomorrowStr = formatLocalDate(tomorrow);
 
-        const weekEnd = new Date(now);
-        weekEnd.setDate(weekEnd.getDate() + 7);
+        const weekEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 6);
+        const weekEndStr = formatLocalDate(weekEnd);
+
+        if (type === 'today') {
+            selectedDateStr = todayStr;
+            currentCalDate = new Date(now.getFullYear(), now.getMonth(), 1);
+        } else if (type === 'tomorrow') {
+            selectedDateStr = tomorrowStr;
+            currentCalDate = new Date(tomorrow.getFullYear(), tomorrow.getMonth(), 1);
+        } else {
+            selectedDateStr = null;
+        }
+        renderCalendar();
+
+        const rows = document.querySelectorAll('#scheduleTableBody tr[data-date]');
+        let visibleCount = 0;
 
         rows.forEach(row => {
             const rowDateStr = row.getAttribute('data-date');
+            let match = false;
             if (type === 'all') {
-                row.style.display = '';
+                match = true;
             } else if (type === 'today') {
-                row.style.display = rowDateStr === todayStr ? '' : 'none';
+                match = rowDateStr === todayStr;
             } else if (type === 'tomorrow') {
-                row.style.display = rowDateStr === tomorrowStr ? '' : 'none';
+                match = rowDateStr === tomorrowStr;
             } else if (type === 'week') {
-                const rowDate = new Date(rowDateStr);
-                row.style.display = (rowDate >= new Date(todayStr) && rowDate <= weekEnd) ? '' : 'none';
+                match = rowDateStr >= todayStr && rowDateStr <= weekEndStr;
             }
+            row.style.display = match ? '' : 'none';
+            if (match) visibleCount++;
         });
+        updateScheduleEmptyState(visibleCount);
     }
 
     document.addEventListener('DOMContentLoaded', () => {

@@ -311,7 +311,7 @@
                     </div>
                     <div class="form-group">
                         <label for="date">Tanggal Mulai / Tanggal Peminjaman</label>
-                        <input type="date" name="date" id="date" value="{{ old('date') }}" min="{{ date('Y-m-d', strtotime('+1 day')) }}" required>
+                        <input type="date" name="date" id="date" value="{{ old('date') }}" min="{{ date('Y-m-d') }}" required>
                     </div>
                     <div class="form-group">
                         <label for="start_time">Jam Mulai</label>
@@ -343,7 +343,7 @@
                         <div style="display: flex; flex-direction: column; gap: 0.75rem;">
                             <div class="form-group">
                                 <label for="end_date" style="color: var(--primary-dark);">Ulangi Setiap Hari <span id="recurring_day_name" style="text-decoration: underline; font-weight: 800;">-</span> Hingga Tanggal:</label>
-                                <input type="date" name="end_date" id="end_date" value="{{ old('end_date') }}" min="{{ date('Y-m-d', strtotime('+2 days')) }}" style="border-color: #93c5fd;">
+                                <input type="date" name="end_date" id="end_date" value="{{ old('end_date') }}" min="{{ date('Y-m-d', strtotime('+1 day')) }}" style="border-color: #93c5fd;">
                             </div>
                             <p style="font-size: 0.85rem; color: #1e40af; margin: 0; font-weight: 500;">
                                 * Sistem akan otomatis membuat jadwal peminjaman berulang pada hari tersebut dari tanggal mulai hingga tanggal selesai yang Anda tentukan.

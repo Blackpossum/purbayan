@@ -12,7 +12,7 @@ class BookingValidationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_user_cannot_book_for_today()
+    public function test_user_can_book_for_today()
     {
         $user = User::factory()->create();
         $room = Room::create([
@@ -28,6 +28,32 @@ class BookingValidationTest extends TestCase
             'renter_phone' => '08123456789',
             'department' => 'IT Support',
             'date' => today()->format('Y-m-d'),
+            'start_time' => '10:00',
+            'end_time' => '11:00',
+            'purpose' => 'Meeting',
+            'permit_letter' => $file,
+        ]);
+
+        $response->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('bookings', 1);
+    }
+
+    public function test_user_cannot_book_for_yesterday()
+    {
+        $user = User::factory()->create();
+        $room = Room::create([
+            'name' => 'Room A',
+            'capacity' => 10,
+        ]);
+
+        $file = \Illuminate\Http\UploadedFile::fake()->create('document.pdf', 100, 'application/pdf');
+
+        $response = $this->actingAs($user)->post(route('book'), [
+            'room_id' => $room->id,
+            'renter_name' => 'John Doe',
+            'renter_phone' => '08123456789',
+            'department' => 'IT Support',
+            'date' => today()->subDay()->format('Y-m-d'),
             'start_time' => '10:00',
             'end_time' => '11:00',
             'purpose' => 'Meeting',

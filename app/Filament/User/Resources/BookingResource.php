@@ -40,9 +40,9 @@ class BookingResource extends Resource
                 Forms\Components\DatePicker::make('date')
                     ->label('Tanggal')
                     ->required()
-                    ->minDate(now()->addDay()->startOfDay())
+                    ->minDate(now()->startOfDay())
                     ->validationMessages([
-                        'min_date' => 'Pemesanan maksimal dilakukan sehari sebelumnya (minimal untuk besok).',
+                        'min_date' => 'Tanggal peminjaman tidak boleh sebelum hari ini (minimal hari H).',
                     ]),
                 Forms\Components\TimePicker::make('start_time')
                     ->label('Jam Mulai')
