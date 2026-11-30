@@ -52,6 +52,8 @@ class AdminPanelProvider extends PanelProvider
                 'warning' => Color::Orange,
             ])
             ->brandName('Admin Ruangan')
+            ->brandLogo(asset('/logoapk.png'))
+            ->brandLogoHeight('3rem')
             ->navigationItems([
                 NavigationItem::make('Kembali ke Website')
                     ->url('/')

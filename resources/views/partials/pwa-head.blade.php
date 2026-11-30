@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Pinjam Ruang">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
-<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="icon" type="image/png" href="/logoapk.png">
 
 {{-- Konfigurasi untuk /js/pwa.js --}}
 <meta name="vapid-key" content="{{ config('webpush.public_key') }}">
