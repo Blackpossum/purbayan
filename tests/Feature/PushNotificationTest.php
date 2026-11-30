@@ -137,4 +137,39 @@ class PushNotificationTest extends TestCase
 
         \Illuminate\Support\Facades\Bus::assertDispatched(\App\Jobs\SendWebPushNotification::class, 2);
     }
+
+    public function test_push_test_endpoint_only_notifies_the_tested_device(): void
+    {
+        \Illuminate\Support\Facades\Bus::fake([\App\Jobs\SendWebPushNotification::class]);
+
+        $user = User::factory()->create();
+
+        $deviceA = PushSubscription::create([
+            'user_id' => $user->id,
+            'endpoint' => 'https://fcm.googleapis.com/fcm/send/device-a-token',
+            'endpoint_hash' => PushSubscription::hashEndpoint('https://fcm.googleapis.com/fcm/send/device-a-token'),
+            'public_key' => 'sample-key-a',
+            'auth_token' => 'sample-auth-a',
+        ]);
+
+        $deviceB = PushSubscription::create([
+            'user_id' => $user->id,
+            'endpoint' => 'https://fcm.googleapis.com/fcm/send/device-b-token',
+            'endpoint_hash' => PushSubscription::hashEndpoint('https://fcm.googleapis.com/fcm/send/device-b-token'),
+            'public_key' => 'sample-key-b',
+            'auth_token' => 'sample-auth-b',
+        ]);
+
+        $response = $this->actingAs($user)->postJson(route('push.test'), [
+            'endpoint' => $deviceA->endpoint,
+        ]);
+
+        $response->assertOk()->assertJson(['ok' => true]);
+
+        \Illuminate\Support\Facades\Bus::assertDispatched(
+            \App\Jobs\SendWebPushNotification::class,
+            fn (\App\Jobs\SendWebPushNotification $job) => $job->subscriptionIds === [$deviceA->id]
+                && ! in_array($deviceB->id, $job->subscriptionIds, true)
+        );
+    }
 }
