@@ -8,7 +8,7 @@
  * Catatan: naikkan CACHE_VERSION setiap kali file ini atau aset shell berubah.
  */
 
-const CACHE_VERSION = 'v8';
+const CACHE_VERSION = 'v9';
 const CACHE_NAME = `pinjam-ruang-${CACHE_VERSION}`;
 const OFFLINE_URL = '/offline.html';
 
@@ -17,10 +17,7 @@ const PRECACHE_ASSETS = [
   '/manifest.json',
   '/logoapk.png',
   '/favicon.ico',
-  '/icon.svg',
   '/apple-touch-icon.png',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
   '/icons/logoapk-192.png',
   '/icons/logoapk-512.png',
   '/icons/logoapk-maskable-192.png',
@@ -140,7 +137,7 @@ self.addEventListener('push', (event) => {
 
   const options = {
     body: payload.body || '',
-    icon: payload.icon || '/icons/logoapk-192.png?v=8',
+    icon: payload.icon || '/logoapk.png',
     badge: payload.badge || '/icons/badge-72.png',
     tag: payload.tag || 'pinjam-ruang',
     renotify: true,
